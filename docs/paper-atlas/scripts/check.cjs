@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const A=require("../docs/core.js");
+const {add,readCatalog}=require("./add-paper.cjs");
+const rows=readCatalog();
+for(const p of rows) A.validate(p);
+assert.equal(new Set(rows.map(p=>A.canonical(p.url))).size,rows.length);
+const id="2405.16444",base="https://arxiv.org/abs/"+id;
+for(const input of [id+"v2","arXiv:"+id,"https://arxiv.org/pdf/"+id+"v2.pdf","10.48550/arXiv."+id]) assert.equal(A.canonical(input),base);
+assert.throws(()=>A.canonical("javascript:prompt(1)"));
+assert.equal(A.filter(rows,"CacheBlend","Infrastructure","RAG Serving").length,1);
+assert(A.filter(rows,"","Coding Agents","Coding Agents").length>0);
+const fixture=[];const draft={url:base,title:"CacheBlend",summary:"KV cache reuse",tags:[]};
+assert.equal(add(draft,fixture),null); assert(add({...draft,url:id+"v3"},fixture)); assert.equal(fixture.length,1);
+assert.equal(fixture[0].category,"Infrastructure");
+console.log("Validated "+rows.length+" papers, compound filters, intake, and version deduplication.");
